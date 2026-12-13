@@ -13,7 +13,7 @@ This repository holds both parts:
 Both folders keep their earlier git history: the API was built first as its own project, the
 frontend was started for this course project, and the two were joined into this repository.
 
-- **Deployed app:** _add the Netlify URL here_
+- **Deployed app:** https://fitbuddy-viksa001.netlify.app
 - **Deployed API:** https://fitbuddy-api-vpl9.onrender.com (free Render plan: the first request after a
   quiet period can take up to a minute while the server wakes up)
 

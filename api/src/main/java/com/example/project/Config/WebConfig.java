@@ -24,8 +24,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
 
-        registry.addInterceptor(apiKeyInterceptor)
-                .excludePathPatterns("/", "/index.html", "/assets/**", "/favicon.ico");
+        registry.addInterceptor(apiKeyInterceptor);
     }
 
     // The Angular app runs on another origin (localhost:4200, or its Netlify address),

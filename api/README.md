@@ -4,10 +4,6 @@
 
 The Fitness Class Schedule API is a Spring Boot REST API used for managing fitness classes, instructors and rooms. The system allows administrators to register rooms and instructors, create fitness classes, schedule classes into weekly time slots, retrieve schedules, generate room usage reports, and soft delete scheduled classes. The API enforces scheduling rules to prevent conflicting room bookings.
 
-The project also includes a web dashboard, served at `http://localhost:8080`, for managing the timetable visually.
-
-![FitBuddy studio overview](docs/overview.png)
-
 ---
 
 # Running the Project Locally

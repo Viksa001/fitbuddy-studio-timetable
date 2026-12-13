@@ -33,14 +33,16 @@
   }
 </ul>
 
+@if (store.hasError()) {
+  <p class="error" role="alert">
+    Some of the studio's data could not be loaded.
+    <button type="button" (click)="store.reload()">Try again</button>
+  </p>
+}
+
 @if (store.schedule.isLoading()) {
   <p role="status">Loading the timetable…</p>
-} @else if (store.schedule.error()) {
-  <p class="error" role="alert">
-    The timetable could not be loaded.
-    <button type="button" (click)="store.schedule.reload()">Try again</button>
-  </p>
-} @else {
+} @else if (!store.schedule.error()) {
   <p class="summary" aria-live="polite">
     @if (store.classes().length === 0) {
       No classes are scheduled yet.

@@ -99,7 +99,18 @@ describe('Schedule page', () => {
   it('shows an error with a retry button when the server fails', async () => {
     await harness.navigateByUrl('/schedule');
     await answer('fail');
-    expect(page().querySelector('[role=alert]')?.textContent).toContain('The timetable could not be loaded.');
+    expect(page().querySelector('[role=alert]')?.textContent).toContain("Some of the studio's data could not be loaded.");
     expect(page().querySelector('[role=alert] button')?.textContent).toContain('Try again');
+    expect(blocks()).toEqual([]);
+  });
+
+  it('Try again asks the server for everything again, and the page recovers', async () => {
+    await harness.navigateByUrl('/schedule');
+    await answer('fail');
+    page().querySelector<HTMLButtonElement>('[role=alert] button')!.click();
+    await answer(); // all four requests are sent again, and this time they succeed
+    expect(page().querySelector('[role=alert]')).toBeNull();
+    expect(blocks()).toEqual(['HIIT', 'Spin Express']);
+    expect(page().querySelectorAll('select option').length).toBe(6); // "All" + 2 rooms, "All" + 2 instructors
   });
 });

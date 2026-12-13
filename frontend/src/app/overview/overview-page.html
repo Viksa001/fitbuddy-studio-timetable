@@ -3,19 +3,23 @@
   <p class="muted">The whole week at a glance. Today is {{ today | dayName }}.</p>
 </header>
 
-@if (store.schedule.error()) {
+@if (store.hasError()) {
   <p class="error" role="alert">
-    The timetable could not be loaded.
-    <button type="button" (click)="store.schedule.reload()">Try again</button>
+    Some of the studio's data could not be loaded.
+    <button type="button" (click)="store.reload()">Try again</button>
   </p>
 }
 
 <section class="stats" aria-label="Totals">
-  @let loading = store.schedule.isLoading();
-  <app-stat-card label="Scheduled classes" [value]="loading ? '…' : store.classes().length" />
-  <app-stat-card label="Hours per week" [value]="loading ? '…' : weeklyHours()" />
-  <app-stat-card label="Rooms" [value]="store.rooms.isLoading() ? '…' : store.roomList().length" />
-  <app-stat-card label="Instructors" [value]="store.instructors.isLoading() ? '…' : store.instructorList().length" />
+  <!-- "…" while loading, "–" if it could not be loaded (never a misleading 0) -->
+  @let schedule = store.schedule.isLoading() ? '…' : store.schedule.error() ? '–' : null;
+  <app-stat-card label="Scheduled classes" [value]="schedule ?? store.classes().length" />
+  <app-stat-card label="Hours per week" [value]="schedule ?? weeklyHours()" />
+  <app-stat-card label="Rooms" [value]="store.rooms.isLoading() ? '…' : store.rooms.error() ? '–' : store.roomList().length" />
+  <app-stat-card
+    label="Instructors"
+    [value]="store.instructors.isLoading() ? '…' : store.instructors.error() ? '–' : store.instructorList().length"
+  />
 </section>
 
 <div class="panels">
@@ -25,10 +29,7 @@
     @if (store.busiestRooms.isLoading()) {
       <p role="status">Loading the report…</p>
     } @else if (store.busiestRooms.error()) {
-      <p class="error" role="alert">
-        The report could not be loaded.
-        <button type="button" (click)="store.busiestRooms.reload()">Try again</button>
-      </p>
+      <p class="muted">Not available right now.</p>
     } @else {
       <app-busiest-rooms [rooms]="store.busiestRooms.value()" />
     }
@@ -39,7 +40,9 @@
     <p class="muted hint">Classes in time order</p>
     @if (store.schedule.isLoading()) {
       <p role="status">Loading the timetable…</p>
-    } @else if (!store.schedule.error()) {
+    } @else if (store.schedule.error()) {
+      <p class="muted">Not available right now.</p>
+    } @else {
       <app-class-list [classes]="todaysClasses()" emptyText="No classes today." />
     }
   </section>
@@ -48,11 +51,8 @@
     <h2>Instructors this week</h2>
     @if (store.instructors.isLoading() || store.schedule.isLoading()) {
       <p role="status">Loading…</p>
-    } @else if (store.instructors.error()) {
-      <p class="error" role="alert">
-        The instructors could not be loaded.
-        <button type="button" (click)="store.instructors.reload()">Try again</button>
-      </p>
+    } @else if (store.instructors.error() || store.schedule.error()) {
+      <p class="muted">Not available right now.</p>
     } @else {
       <table>
         <thead>

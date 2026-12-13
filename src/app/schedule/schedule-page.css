@@ -1,0 +1,7 @@
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+.filters a { padding-bottom: 0.5rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; list-style: none; padding: 0; margin: 0 0 1rem; font-size: 0.9rem; }
+.legend li { display: flex; align-items: center; gap: 0.4rem; }
+.swatch { width: 0.8rem; height: 0.8rem; border-radius: 3px; }
+.summary { color: var(--muted); margin: 0 0 0.75rem; }
+app-class-details { margin-bottom: 1rem; max-width: 30rem; }

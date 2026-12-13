@@ -1,0 +1,59 @@
+<header class="page-head">
+  <h1>Weekly schedule</h1>
+  <p class="muted">Click a class to see its details.</p>
+</header>
+
+<form class="filters" aria-label="Filter the schedule" (submit)="$event.preventDefault()">
+  <label>
+    Room
+    <select #roomSelect (change)="filter('room', roomSelect.value)">
+      <option value="">All rooms</option>
+      @for (room of store.roomList(); track room.id) {
+        <option [value]="room.id" [selected]="room.id === roomId()">{{ room.name }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Instructor
+    <select #instructorSelect (change)="filter('instructor', instructorSelect.value)">
+      <option value="">All instructors</option>
+      @for (instructor of store.instructorList(); track instructor.id) {
+        <option [value]="instructor.id" [selected]="instructor.id === instructorId()">{{ instructor.name }}</option>
+      }
+    </select>
+  </label>
+  @if (filtered()) {
+    <a routerLink="/schedule">Clear filters</a>
+  }
+</form>
+
+<ul class="legend" aria-label="Room colours">
+  @for (room of store.roomList(); track room.id) {
+    <li><span class="swatch" [style.background-color]="color(room.id)"></span>{{ room.name }}</li>
+  }
+</ul>
+
+@if (store.schedule.isLoading()) {
+  <p role="status">Loading the timetable…</p>
+} @else if (store.schedule.error()) {
+  <p class="error" role="alert">
+    The timetable could not be loaded.
+    <button type="button" (click)="store.schedule.reload()">Try again</button>
+  </p>
+} @else {
+  <p class="summary" aria-live="polite">
+    @if (store.classes().length === 0) {
+      No classes are scheduled yet.
+    } @else if (visible().length === 0) {
+      No classes match these filters.
+    } @else {
+      Showing {{ visible().length }} of {{ store.classes().length }} classes.
+    }
+  </p>
+
+  @if (selectedClass(); as cls) {
+    <app-class-details [cls]="cls" (closed)="selectedId.set(undefined)" />
+  }
+
+  <app-week-calendar [classes]="visible()" [selectedId]="selectedId()" (selected)="selectedId.set($event.id)" />
+}

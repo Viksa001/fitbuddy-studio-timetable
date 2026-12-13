@@ -9,5 +9,10 @@ export const routes: Routes = [
     loadComponent: () => import('./overview/overview-page').then((m) => m.OverviewPage),
     title: 'Overview · FitBuddy',
   },
+  {
+    path: 'schedule',
+    loadComponent: () => import('./schedule/schedule-page').then((m) => m.SchedulePage),
+    title: 'Schedule · FitBuddy',
+  },
   { path: '**', loadComponent: () => import('./not-found').then((m) => m.NotFound), title: 'Not found · FitBuddy' },
 ];

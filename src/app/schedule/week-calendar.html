@@ -1,0 +1,49 @@
+<div class="scroller">
+  <div class="grid">
+    <div class="corner"></div>
+    @for (day of days; track day) {
+      <div class="day-head" [class.today]="day === today()">
+        <abbr [title]="day | dayName">{{ day | dayName: 'short' }}</abbr>
+      </div>
+    }
+
+    <div class="times" [style.height.px]="height()" aria-hidden="true">
+      @for (hour of hours(); track hour) {
+        <span [style.top.px]="top(hour)">{{ formatTime(hour) }}</span>
+      }
+    </div>
+
+    @for (column of columns(); track column.day) {
+      <ul class="day" [class.today]="column.day === today()" [style.height.px]="height()" [attr.aria-label]="column.day | dayName">
+        @for (place of column.placed; track place.item.id) {
+          @let cls = place.item;
+          <li
+            class="slot"
+            [style.top.px]="top(cls.start)"
+            [style.height.px]="blockHeight(cls.duration)"
+            [style.left.%]="(place.column / place.columns) * 100"
+            [style.width.%]="100 / place.columns"
+          >
+            <button
+              type="button"
+              class="block"
+              [class.selected]="cls.id === selectedId()"
+              [attr.aria-pressed]="cls.id === selectedId()"
+              [attr.aria-label]="label(cls)"
+              [style.background-color]="color(cls.room.id).tint"
+              [style.border-left-color]="color(cls.room.id).line"
+              (click)="selected.emit(cls)"
+            >
+              <span class="name">{{ cls.name }}</span>
+              <span class="meta">{{ cls | timeRange }}</span>
+              <span class="meta">{{ cls.room.name }}</span>
+            </button>
+          </li>
+        }
+        @if (column.day === today() && nowTop() !== null) {
+          <li class="now" [style.top.px]="nowTop()" aria-hidden="true"></li>
+        }
+      </ul>
+    }
+  </div>
+</div>

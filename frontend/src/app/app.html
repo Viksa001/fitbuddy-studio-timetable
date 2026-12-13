@@ -1,0 +1,11 @@
+<header class="topbar">
+  <a class="brand" routerLink="/">FitBuddy <span>Studio Timetable</span></a>
+  <nav aria-label="Main">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Overview</a>
+    <a routerLink="/schedule" routerLinkActive="active">Schedule</a>
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>

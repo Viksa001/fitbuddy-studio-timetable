@@ -28,12 +28,14 @@ public class FitnessClassController {
 
     @PostMapping("/{id}/schedule")
     public FitnessClass scheduleClass(@PathVariable("id") Long classId, @RequestBody FitnessClass fitnessClass){
+           Long roomId = fitnessClass.getRoom() == null ? null : fitnessClass.getRoom().getRoomId();
+           Long instructorId = fitnessClass.getInstructor() == null ? null : fitnessClass.getInstructor().getInstructorId();
            return fitnessClassService.scheduleClass(classId,
                    fitnessClass.getDayOfWeek(),
                    fitnessClass.getStartTime(),
                    fitnessClass.getDurationMinutes(),
-                   fitnessClass.getRoom().getRoomId(),
-                   fitnessClass.getInstructor().getInstructorId());
+                   roomId,
+                   instructorId);
 
     }
 

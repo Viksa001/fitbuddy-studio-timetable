@@ -13,10 +13,13 @@ import java.util.List;
 public interface FitnessClassRepository extends JpaRepository <FitnessClass, Long> {
 
     //derived queries
-    boolean existsByRoomAndDayOfWeekAndStartTime(
+    // Is another, not deleted class already starting in this room on this day at this time?
+    // The class being (re)scheduled is excluded, so moving a class onto its own slot is allowed.
+    boolean existsByRoomAndDayOfWeekAndStartTimeAndDeletedFalseAndFitnessClassIdNot(
             Room room,
             DayOfWeek dayOfWeek,
-            LocalTime startTime
+            LocalTime startTime,
+            Long fitnessClassId
     );
 
     Page<FitnessClass> findByDeletedFalseAndRoomIsNotNull(Pageable pageable);

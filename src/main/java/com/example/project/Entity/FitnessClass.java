@@ -7,12 +7,9 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+// The "one class per room, day and start time" rule is checked in FitnessClassService.
+// It is not a database unique constraint, because a soft-deleted class must free its slot.
 @Entity
-@Table(
-        uniqueConstraints = @UniqueConstraint(
-                columnNames = {"room_id", "dayOfWeek", "startTime"}
-        )
-)
 public class FitnessClass {
 
     @Id
@@ -32,7 +29,8 @@ public class FitnessClass {
     @Column(name = "class_year")
     private int year;
 
-    @JsonIgnore
+    // Sent to the client (read-only) so the frontend can mark removed classes.
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private boolean deleted = false;
 
     @ManyToOne

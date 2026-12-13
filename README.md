@@ -22,11 +22,33 @@ Run the application using:
 
 # API Key
 
-Every request must include the following header:
+Reading data (GET requests) is public, so the Angular frontend can show the timetable without a key.
+Every request that changes data (POST, PUT, DELETE) must include the following header:
 
 ```text
 X-API-Key: demo-key-2026
 ```
+
+In production the key is set with the `API_KEY` environment variable.
+
+---
+
+# Configuration
+
+Locally nothing needs to be set: the API uses an in-memory H2 database and creates a demo studio
+week (4 rooms, 4 instructors, 14 scheduled classes) on startup. In production these environment
+variables are used:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PORT` | `8080` | port to listen on (set by Render) |
+| `DB_URL` | H2 in memory | e.g. `jdbc:postgresql://<host>/<db>?sslmode=require` (Neon) |
+| `DB_USERNAME`, `DB_PASSWORD` | `sa`, `password` | database login |
+| `API_KEY` | `demo-key-2026` | key needed to change data |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | the frontend's address(es), comma separated |
+| `SEED_DEMO_DATA` | `true` | create the demo week on an empty database |
+
+The `Dockerfile` builds and runs the API in a container (used for the deployment on Render).
 
 ---
 

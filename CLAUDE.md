@@ -56,3 +56,18 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Design services around a single responsibility
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
+
+## Project rules (FitBuddy Studio Timetable)
+
+- This is a university project (Internet Programming, UACS). Use only what the course covered up to
+  Lecture 10: standalone components, signals (`signal`, `computed`, `linkedSignal`, `effect`),
+  `@Service()` + `inject()`, routing with `withComponentInputBinding()` and functional guards,
+  `HttpClient` + functional interceptors, `httpResource`, Vitest. Keep the code simple.
+- Forms: template reference variables (`#name`) and `(submit)`, as in the Lecture 09/10 solutions.
+  Do not add Signal Forms or Reactive Forms yet.
+- Put page templates in their own `.html` file (`templateUrl`); tiny components may stay inline.
+- The API base URL is `environment.apiUrl` (`src/environments/`); never hard-code it.
+- Components never see the server's shapes: map every response with the functions in
+  `core/studio-dto.ts`, and keep logic (layout, clash check, totals) in plain, tested functions.
+- Explain non-obvious code in a short comment. Do not add npm packages without asking.
+- Read with `httpResource`; write (POST/DELETE) with `HttpClient` in a service, then `reload()`.

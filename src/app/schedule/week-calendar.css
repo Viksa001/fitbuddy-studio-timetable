@@ -11,14 +11,14 @@
 .times span { position: absolute; right: 0.4rem; transform: translateY(-50%); font-size: 0.75rem; color: var(--muted); }
 .times span:first-child { transform: none; }
 
-/* One day: the hour lines are a repeating background, 48px apart (HOUR_PX). */
+/* One day: the hour lines are a repeating background, 56px apart (HOUR_PX). */
 .day {
   position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
   border-right: 1px solid var(--border);
-  background-image: repeating-linear-gradient(to bottom, #eef0f3 0 1px, transparent 1px 48px);
+  background-image: repeating-linear-gradient(to bottom, #eef0f3 0 1px, transparent 1px 56px);
 }
 .day.today { background-color: #fffaf5; }
 
@@ -40,10 +40,13 @@
   line-height: 1.25;
   color: var(--text);
 }
+/* Classes under 45 minutes only have room for the name; the time is in the aria-label and the details panel. */
+.block.short { justify-content: center; padding-block: 0; }
 .block:hover { filter: brightness(0.96); }
 .block.selected { border-color: var(--text); box-shadow: 0 0 0 2px var(--text); }
+.name, .meta { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .name { font-weight: 700; }
-.meta { color: #3d444d; white-space: nowrap; }
+.meta { color: #3d444d; }
 
 .now { position: absolute; left: 0; right: 0; height: 2px; background: var(--error); }
 .now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--error); }

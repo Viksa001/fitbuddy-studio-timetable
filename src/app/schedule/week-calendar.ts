@@ -7,7 +7,7 @@ import { classesOn } from '../studio/stats';
 import { layoutDay, visibleRange } from './calendar-layout';
 
 /** Height of one hour on screen. Every position is minutes × HOUR_PX / 60. */
-const HOUR_PX = 48;
+const HOUR_PX = 56; // the hour lines in week-calendar.css use the same number
 
 // The Monday–Sunday timetable. Each class sits at its start time with a height matching its
 // duration, coloured by room; overlapping classes are placed side by side (layoutDay); a line

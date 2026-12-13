@@ -28,6 +28,7 @@
               type="button"
               class="block"
               [class.selected]="cls.id === selectedId()"
+              [class.short]="cls.duration < 45"
               [attr.aria-pressed]="cls.id === selectedId()"
               [attr.aria-label]="label(cls)"
               [style.background-color]="color(cls.room.id).tint"
@@ -35,8 +36,9 @@
               (click)="selected.emit(cls)"
             >
               <span class="name">{{ cls.name }}</span>
-              <span class="meta">{{ cls | timeRange }}</span>
-              <span class="meta">{{ cls.room.name }}</span>
+              @if (cls.duration >= 45) {
+                <span class="meta">{{ cls | timeRange }} · {{ cls.room.name }}</span>
+              }
             </button>
           </li>
         }

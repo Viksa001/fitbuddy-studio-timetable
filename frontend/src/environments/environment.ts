@@ -2,5 +2,5 @@
 // apiUrl is the address of the Spring Boot API on Render. Change it if your Render service
 // has a different name.
 export const environment = {
-  apiUrl: 'https://fitbuddy-api.onrender.com',
+  apiUrl: 'https://fitbuddy-api-vpl9.onrender.com',
 };

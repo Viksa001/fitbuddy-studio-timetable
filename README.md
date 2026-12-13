@@ -14,7 +14,7 @@ Both folders keep their earlier git history: the API was built first as its own 
 frontend was started for this course project, and the two were joined into this repository.
 
 - **Deployed app:** _add the Netlify URL here_
-- **Deployed API:** https://fitbuddy-api.onrender.com (free Render plan: the first request after a
+- **Deployed API:** https://fitbuddy-api-vpl9.onrender.com (free Render plan: the first request after a
   quiet period can take up to a minute while the server wakes up)
 
 ## Pages

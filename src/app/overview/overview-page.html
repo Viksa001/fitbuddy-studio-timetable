@@ -1,0 +1,75 @@
+<header class="page-head">
+  <h1>Studio overview</h1>
+  <p class="muted">The whole week at a glance. Today is {{ today | dayName }}.</p>
+</header>
+
+@if (store.schedule.error()) {
+  <p class="error" role="alert">
+    The timetable could not be loaded.
+    <button type="button" (click)="store.schedule.reload()">Try again</button>
+  </p>
+}
+
+<section class="stats" aria-label="Totals">
+  @let loading = store.schedule.isLoading();
+  <app-stat-card label="Scheduled classes" [value]="loading ? '…' : store.classes().length" />
+  <app-stat-card label="Hours per week" [value]="loading ? '…' : weeklyHours()" />
+  <app-stat-card label="Rooms" [value]="store.rooms.isLoading() ? '…' : store.roomList().length" />
+  <app-stat-card label="Instructors" [value]="store.instructors.isLoading() ? '…' : store.instructorList().length" />
+</section>
+
+<div class="panels">
+  <section class="card">
+    <h2>Busiest rooms</h2>
+    <p class="muted hint">Minutes booked per week</p>
+    @if (store.busiestRooms.isLoading()) {
+      <p role="status">Loading the report…</p>
+    } @else if (store.busiestRooms.error()) {
+      <p class="error" role="alert">
+        The report could not be loaded.
+        <button type="button" (click)="store.busiestRooms.reload()">Try again</button>
+      </p>
+    } @else {
+      <app-busiest-rooms [rooms]="store.busiestRooms.value()" />
+    }
+  </section>
+
+  <section class="card">
+    <h2>Today · {{ today | dayName }}</h2>
+    <p class="muted hint">Classes in time order</p>
+    @if (store.schedule.isLoading()) {
+      <p role="status">Loading the timetable…</p>
+    } @else if (!store.schedule.error()) {
+      <app-class-list [classes]="todaysClasses()" emptyText="No classes today." />
+    }
+  </section>
+
+  <section class="card wide">
+    <h2>Instructors this week</h2>
+    @if (store.instructors.isLoading() || store.schedule.isLoading()) {
+      <p role="status">Loading…</p>
+    } @else if (store.instructors.error()) {
+      <p class="error" role="alert">
+        The instructors could not be loaded.
+        <button type="button" (click)="store.instructors.reload()">Try again</button>
+      </p>
+    } @else {
+      <table>
+        <thead>
+          <tr><th scope="col">Instructor</th><th scope="col" class="number">Classes</th><th scope="col" class="number">Hours</th></tr>
+        </thead>
+        <tbody>
+          @for (load of loads(); track load.item.id) {
+            <tr>
+              <td>{{ load.item.name }}</td>
+              <td class="number">{{ load.classes }}</td>
+              <td class="number">{{ formatHours(load.minutes) }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="muted">No instructors yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</div>

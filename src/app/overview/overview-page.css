@@ -1,0 +1,17 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 1rem;
+}
+.wide { grid-column: 1 / -1; }
+.hint { margin-bottom: 0.9rem; font-size: 0.9rem; }
+
+@media (max-width: 40rem) {
+  .panels { grid-template-columns: 1fr; }
+}

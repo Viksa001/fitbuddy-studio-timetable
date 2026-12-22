@@ -3,7 +3,7 @@
 // answer comes in as `unknown`, these functions check the parts the app relies on, and turn
 // them into the client model. Components never see a DTO.
 import { BusyRoom, Instructor, Room, ScheduledClass } from './models';
-import { DAYS, isDayOfWeek, toMinutes } from './time';
+import { DAYS, formatTime, isDayOfWeek, toMinutes } from './time';
 
 // ---- What the Spring Boot API sends ----
 
@@ -28,6 +28,18 @@ export interface FitnessClassDto {
   deleted?: boolean;
   room: RoomDto | null;
   instructor: InstructorDto | null;
+}
+
+/**
+ * POST /classes/{id}/schedule: the class's whole slot. The API sets all five fields at once,
+ * so a move sends the new day and time together with the duration, room and instructor it keeps.
+ */
+export interface ScheduleRequestDto {
+  dayOfWeek: string;
+  startTime: string;
+  durationMinutes: number;
+  room: { roomId: number };
+  instructor: { instructorId: number };
 }
 
 /** GET /rooms, /instructors and /schedule answer with a Spring Data page; the items are in content. */
@@ -124,4 +136,17 @@ export function parseBusiestRooms(list: unknown): BusyRoom[] {
     const room = toRoom(dto);
     return { ...room, minutes: (dto as RoomDto).totalMinutes ?? 0 };
   });
+}
+
+// ---- Client → server (Lecture 11: mapping in both directions) ----
+
+/** A class's slot in the shape POST /classes/{id}/schedule expects: 540 → '09:00:00'. */
+export function toScheduleRequestDto(cls: ScheduledClass): ScheduleRequestDto {
+  return {
+    dayOfWeek: cls.day,
+    startTime: `${formatTime(cls.start)}:00`,
+    durationMinutes: cls.duration,
+    room: { roomId: cls.room.id },
+    instructor: { instructorId: cls.instructor.id },
+  };
 }

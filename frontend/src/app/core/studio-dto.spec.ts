@@ -1,4 +1,4 @@
-import { parseBusiestRooms, parseInstructors, parseRooms, parseSchedule, toScheduledClass } from './studio-dto';
+import { parseBusiestRooms, parseInstructors, parseRooms, parseSchedule, toScheduleRequestDto, toScheduledClass } from './studio-dto';
 
 // What the Spring Boot API really sends (copied from a curl answer, shortened).
 const classDto = (overrides: object = {}) => ({
@@ -61,5 +61,18 @@ describe('server shape → client shape', () => {
     expect(() => parseRooms([])).toThrow('The server sent the rooms in an unexpected shape.');
     expect(() => parseRooms({ content: [{ id: 1 }] })).toThrow('The server sent a room in an unexpected shape.');
     expect(() => parseBusiestRooms({})).toThrow('unexpected shape');
+  });
+});
+
+describe('client shape → server shape', () => {
+  it('sends a moved class as the slot the API expects', () => {
+    const moved = { ...toScheduledClass(classDto())!, day: 'WEDNESDAY' as const, start: 9 * 60 + 15 };
+    expect(toScheduleRequestDto(moved)).toEqual({
+      dayOfWeek: 'WEDNESDAY',
+      startTime: '09:15:00',
+      durationMinutes: 45,
+      room: { roomId: 1 },
+      instructor: { instructorId: 2 },
+    });
   });
 });

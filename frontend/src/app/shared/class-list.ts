@@ -1,17 +1,22 @@
 import { Component, input } from '@angular/core';
 import { ScheduledClass } from '../core/models';
-import { TimeRangePipe } from './time-pipes';
+import { DayNamePipe, TimeRangePipe } from './time-pipes';
 import { roomColor } from './room-colors';
 
-// A compact list of classes, such as today's classes on the overview.
+// A compact list of classes: today's classes on the overview, an instructor's week.
 @Component({
   selector: 'app-class-list',
-  imports: [TimeRangePipe],
+  imports: [TimeRangePipe, DayNamePipe],
   template: `
     <ul>
       @for (cls of classes(); track cls.id) {
         <li [style.border-left-color]="color(cls.room.id)">
-          <span class="when">{{ cls | timeRange }}</span>
+          <span class="when">
+            @if (showDay()) {
+              {{ cls.day | dayName: 'short' }}
+            }
+            {{ cls | timeRange }}
+          </span>
           <span class="name">{{ cls.name }}</span>
           <span class="where">{{ cls.room.name }} · {{ cls.instructor.name }}</span>
         </li>
@@ -31,6 +36,8 @@ import { roomColor } from './room-colors';
 })
 export class ClassList {
   readonly classes = input.required<readonly ScheduledClass[]>();
+  /** Show the day before the time, for lists that cover the whole week. */
+  readonly showDay = input(false);
   readonly emptyText = input('No classes.');
 
   protected color(roomId: number): string {

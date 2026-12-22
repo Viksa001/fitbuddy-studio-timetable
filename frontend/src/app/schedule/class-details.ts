@@ -1,11 +1,12 @@
 import { Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ScheduledClass } from '../core/models';
 import { DayNamePipe, TimeRangePipe } from '../shared/time-pipes';
 
 // What the manager or instructor sees after clicking a class on the calendar.
 @Component({
   selector: 'app-class-details',
-  imports: [DayNamePipe, TimeRangePipe],
+  imports: [DayNamePipe, TimeRangePipe, RouterLink],
   template: `
     <section class="card" aria-labelledby="class-details-title">
       <header>
@@ -20,7 +21,7 @@ import { DayNamePipe, TimeRangePipe } from '../shared/time-pipes';
         <dt>Room</dt>
         <dd>{{ cls().room.name }}</dd>
         <dt>Instructor</dt>
-        <dd>{{ cls().instructor.name }}</dd>
+        <dd><a [routerLink]="['/instructors', cls().instructor.id]">{{ cls().instructor.name }}</a></dd>
         <dt>Year</dt>
         <dd>{{ cls().year }}</dd>
         <dt>Class ID</dt>

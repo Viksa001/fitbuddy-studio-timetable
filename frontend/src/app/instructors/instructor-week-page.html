@@ -1,0 +1,23 @@
+@if (store.instructors.isLoading() || store.schedule.isLoading()) {
+  <p role="status">Loading the week…</p>
+} @else if (store.instructors.error() || store.schedule.error()) {
+  <p class="error" role="alert">
+    The week could not be loaded.
+    <button type="button" (click)="store.reload()">Try again</button>
+  </p>
+} @else if (instructor(); as instructor) {
+  <header class="page-head">
+    <h1>{{ instructor.name }}</h1>
+    <p class="muted">{{ classes().length }} {{ classes().length === 1 ? 'class' : 'classes' }} · {{ hours() }} hours per week</p>
+  </header>
+
+  <app-week-calendar [classes]="classes()" />
+
+  <section class="card spaced">
+    <h2>All classes</h2>
+    <app-class-list [classes]="classes()" [showDay]="true" emptyText="No classes this week." />
+  </section>
+} @else {
+  <h1>Instructor not found</h1>
+  <p>There is no instructor #{{ id() }}. <a routerLink="/">Go to the overview</a>.</p>
+}

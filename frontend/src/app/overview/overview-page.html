@@ -61,7 +61,7 @@
         <tbody>
           @for (load of loads(); track load.item.id) {
             <tr>
-              <td>{{ load.item.name }}</td>
+              <td><a [routerLink]="['/instructors', load.item.id]">{{ load.item.name }}</a></td>
               <td class="number">{{ load.classes }}</td>
               <td class="number">{{ formatHours(load.minutes) }}</td>
             </tr>

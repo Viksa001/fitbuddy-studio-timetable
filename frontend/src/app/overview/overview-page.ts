@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { dayOf, formatHours } from '../core/time';
 import { ClassList } from '../shared/class-list';
 import { StatCard } from '../shared/stat-card';
@@ -11,7 +12,7 @@ import { BusiestRooms } from './busiest-rooms';
 // Everything here is derived (computed) from the shared store; the page itself holds no data.
 @Component({
   selector: 'app-overview-page',
-  imports: [StatCard, BusiestRooms, ClassList, DayNamePipe],
+  imports: [StatCard, BusiestRooms, ClassList, DayNamePipe, RouterLink],
   templateUrl: './overview-page.html',
   styleUrl: './overview-page.css',
 })

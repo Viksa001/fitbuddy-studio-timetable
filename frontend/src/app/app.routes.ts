@@ -14,5 +14,11 @@ export const routes: Routes = [
     loadComponent: () => import('./schedule/schedule-page').then((m) => m.SchedulePage),
     title: 'Schedule · FitBuddy',
   },
+  {
+    // A route with a parameter: /instructors/2 shows instructor 2. :id arrives as the page's id input.
+    path: 'instructors/:id',
+    loadComponent: () => import('./instructors/instructor-week-page').then((m) => m.InstructorWeekPage),
+    title: 'Instructor · FitBuddy',
+  },
   { path: '**', loadComponent: () => import('./not-found').then((m) => m.NotFound), title: 'Not found · FitBuddy' },
 ];

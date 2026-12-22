@@ -34,6 +34,7 @@ a { color: var(--accent); }
 }
 
 .page-head { margin-bottom: 1.25rem; }
+.spaced { margin-top: 1rem; }
 
 select, button { font: inherit; }
 select {

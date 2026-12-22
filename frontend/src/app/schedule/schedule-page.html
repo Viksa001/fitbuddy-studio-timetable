@@ -77,7 +77,14 @@
   </p>
 
   @if (selectedClass(); as cls) {
-    <app-class-details [cls]="cls" (closed)="selectedId.set(undefined)" />
+    <app-class-details
+      [cls]="cls"
+      [editable]="rescheduler.canEdit()"
+      [saving]="rescheduler.saving().has(cls.id)"
+      [check]="check"
+      (closed)="selectedId.set(undefined)"
+      (moveTo)="rescheduler.move($event)"
+    />
   }
 
   <app-week-calendar

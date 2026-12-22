@@ -125,6 +125,56 @@ describe('Schedule page', () => {
     expect(slots().every((s) => s.classList.contains('cdk-drag-disabled'))).toBe(true);
   });
 
+  it('moves a class with the keyboard form, checking for clashes as the manager types', async () => {
+    await harness.navigateByUrl('/schedule');
+    await answer(); // Monday: HIIT 18:00–18:45 in Studio A (Marko), Spin Express 18:30–19:15 in the Spin Room (Bojan)
+    const key = page().querySelector<HTMLInputElement>('input[type=password]')!;
+    key.value = 'the-key';
+    page().querySelector<HTMLFormElement>('form.unlock')!.requestSubmit();
+    page().querySelector<HTMLButtonElement>('.block')!.click(); // open HIIT
+    await harness.fixture.whenStable();
+
+    const form = () => page().querySelector<HTMLFormElement>('form.move')!;
+    const moveButton = () => form().querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const time = form().querySelector<HTMLInputElement>('input[type=time]')!;
+    expect(time.value).toBe('18:00');
+    expect(moveButton().disabled).toBe(true); // nothing changed yet
+
+    // Spin Express is Bojan's in another room, so moving HIIT on top of it is allowed...
+    time.value = '18:30';
+    time.dispatchEvent(new Event('input'));
+    await harness.fixture.whenStable();
+    expect(form().querySelector('.check')?.textContent).toContain('Free: Monday, 18:30–19:15');
+
+    // ...but a time that is not a quarter is refused before anything is sent.
+    time.value = '18:20';
+    time.dispatchEvent(new Event('input'));
+    await harness.fixture.whenStable();
+    expect(form().querySelector('.check')?.textContent).toContain('steps of 15 minutes');
+    expect(moveButton().disabled).toBe(true);
+
+    const day = form().querySelector<HTMLSelectElement>('select')!;
+    day.value = 'FRIDAY';
+    day.dispatchEvent(new Event('change'));
+    time.value = '09:15';
+    time.dispatchEvent(new Event('input'));
+    await harness.fixture.whenStable();
+    expect(moveButton().disabled).toBe(false);
+    form().requestSubmit();
+    await harness.fixture.whenStable();
+
+    // Optimistic: the details already show Friday while the save is on its way.
+    expect(page().querySelector('app-class-details')?.textContent).toContain('Friday, 09:15–10:00');
+    const save = http.expectOne({ method: 'POST', url: `${API}/classes/1/schedule` });
+    expect(save.request.body).toEqual({
+      dayOfWeek: 'FRIDAY', startTime: '09:15:00', durationMinutes: 45, room: { roomId: 1 }, instructor: { instructorId: 2 },
+    });
+    save.flush({ ...classDto(1, 'HIIT', '09:15:00', studioA, marko), dayOfWeek: 'FRIDAY' });
+    await new Promise((resolve) => setTimeout(resolve)); // let the save's promise finish
+    await harness.fixture.whenStable();
+    expect(page().querySelector('.notice')?.textContent).toContain('HIIT moved to Friday 09:15.');
+  });
+
   it('Try again asks the server for everything again, and the page recovers', async () => {
     await harness.navigateByUrl('/schedule');
     await answer('fail');

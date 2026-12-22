@@ -1,0 +1,52 @@
+<section class="card" aria-labelledby="class-details-title">
+  <header>
+    <h2 id="class-details-title" tabindex="-1">{{ cls().name }}</h2>
+    <button type="button" (click)="closed.emit()" aria-label="Close the class details">×</button>
+  </header>
+  <dl>
+    <dt>When</dt>
+    <dd>{{ cls().day | dayName }}, {{ cls() | timeRange }}</dd>
+    <dt>Duration</dt>
+    <dd>{{ cls().duration }} minutes</dd>
+    <dt>Room</dt>
+    <dd>{{ cls().room.name }}</dd>
+    <dt>Instructor</dt>
+    <dd><a [routerLink]="['/instructors', cls().instructor.id]">{{ cls().instructor.name }}</a></dd>
+    <dt>Year</dt>
+    <dd>{{ cls().year }}</dd>
+    <dt>Class ID</dt>
+    <dd>#{{ cls().id }}</dd>
+  </dl>
+
+  @if (editable()) {
+    <form class="move" aria-labelledby="move-title" (submit)="submit($event)">
+      <h3 id="move-title">Move to</h3>
+      <div class="fields">
+        <label>
+          Day
+          <select #daySelect (change)="setDay(daySelect.value)">
+            @for (d of days; track d) {
+              <option [value]="d" [selected]="d === day()">{{ d | dayName }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Start time
+          <input #timeInput type="time" step="900" [value]="formatTime(start())" (input)="setTime(timeInput.value)" />
+        </label>
+        <button type="submit" [disabled]="!!problem() || unchanged() || saving()">
+          {{ saving() ? 'Saving…' : 'Move' }}
+        </button>
+      </div>
+      <p class="check" [class.clash]="problem()" [class.idle]="unchanged() && !problem()" aria-live="polite">
+        @if (problem(); as problem) {
+          {{ problem }}
+        } @else if (unchanged()) {
+          Choose a new day or time.
+        } @else {
+          Free: {{ day() | dayName }}, {{ formatTime(start()) }}–{{ formatTime(start() + cls().duration) }}.
+        }
+      </p>
+    </form>
+  }
+</section>

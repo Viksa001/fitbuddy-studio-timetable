@@ -3,6 +3,29 @@
   <p class="muted">Click a class to see its details.</p>
 </header>
 
+<section class="editing card" aria-labelledby="editing-title">
+  <h2 id="editing-title">Manager editing</h2>
+  @if (rescheduler.canEdit()) {
+    <p>
+      <span>Editing is on: drag a class to another day or time, or open it and use <strong>Move to</strong>.</span>
+      <button type="button" (click)="rescheduler.lock()">Lock</button>
+    </p>
+  } @else {
+    <form class="unlock" (submit)="unlock($event, keyInput)">
+      <label>
+        Manager key
+        <input #keyInput type="password" autocomplete="off" required />
+      </label>
+      <button type="submit">Unlock editing</button>
+    </form>
+    <p class="muted hint">Only the studio manager can move classes. The key is kept until you reload the page.</p>
+  }
+</section>
+
+@if (rescheduler.notice(); as notice) {
+  <p class="notice" [class.error]="notice.isError" [attr.role]="notice.isError ? 'alert' : 'status'">{{ notice.text }}</p>
+}
+
 <form class="filters" aria-label="Filter the schedule" (submit)="$event.preventDefault()">
   <label>
     Room
@@ -57,5 +80,13 @@
     <app-class-details [cls]="cls" (closed)="selectedId.set(undefined)" />
   }
 
-  <app-week-calendar [classes]="visible()" [selectedId]="selectedId()" (selected)="selectedId.set($event.id)" />
+  <app-week-calendar
+    [classes]="visible()"
+    [selectedId]="selectedId()"
+    [editable]="rescheduler.canEdit()"
+    [savingIds]="rescheduler.saving()"
+    [check]="check"
+    (selected)="selectedId.set($event.id)"
+    (moved)="rescheduler.move($event)"
+  />
 }

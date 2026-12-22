@@ -50,3 +50,28 @@
 
 .now { position: absolute; left: 0; right: 0; height: 2px; background: var(--error); }
 .now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--error); }
+
+/* ---- Dragging (editable calendar) ---- */
+.cdk-drag:not(.cdk-drag-disabled) .block { cursor: grab; }
+.slot.saving { opacity: 0.6; }
+.slot.saving .block { cursor: progress; }
+/* The CDK leaves a copy (the placeholder) in the list while dragging; the ghost below shows the
+   place instead, so the copy is hidden. The preview is the copy that follows the pointer. */
+.cdk-drag-placeholder { opacity: 0; }
+.cdk-drag-preview { box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); border-radius: 6px; }
+.ghost {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  border: 2px dashed #1a7f37;
+  border-radius: 6px;
+  background: rgb(26 127 55 / 0.08);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.1rem 0.3rem;
+  pointer-events: none;
+}
+.ghost.clash { border-color: var(--error); background: rgb(180 35 24 / 0.08); color: var(--error); }
+.drag-status { margin: 0 0 0.5rem; font-weight: 600; color: #1a7f37; }
+.drag-status.clash { color: var(--error); }
+.drag-status.idle { color: var(--muted); font-weight: 400; }

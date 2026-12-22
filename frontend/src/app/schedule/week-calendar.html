@@ -1,5 +1,18 @@
+@if (editable()) {
+  <!-- Always there while editing, so the calendar does not jump down when a drag starts. -->
+  @let p = preview();
+  <p class="drag-status" [class.clash]="p?.clash" [class.idle]="!p" aria-live="polite">
+    @if (!p) {
+      Drag a class to another day or time. It moves in steps of 15 minutes.
+    } @else if (p.clash) {
+      {{ p.clash }}
+    } @else {
+      Drop to move it to {{ p.day | dayName }}, {{ formatTime(p.start) }}–{{ formatTime(p.start + p.duration) }}.
+    }
+  </p>
+}
 <div class="scroller">
-  <div class="grid">
+  <div class="grid" cdkDropListGroup>
     <div class="corner"></div>
     @for (day of days; track day) {
       <div class="day-head" [class.today]="day === today()">
@@ -14,11 +27,29 @@
     </div>
 
     @for (column of columns(); track column.day) {
-      <ul class="day" [class.today]="column.day === today()" [style.height.px]="height()" [attr.aria-label]="column.day | dayName">
+      <ul
+        class="day"
+        [class.today]="column.day === today()"
+        [style.height.px]="height()"
+        [attr.aria-label]="column.day | dayName"
+        cdkDropList
+        cdkDropListSortingDisabled
+        [cdkDropListData]="column.day"
+        [cdkDropListDisabled]="!editable()"
+        (cdkDropListEntered)="dragEntered(column.day)"
+        (cdkDropListDropped)="dropped($event)"
+      >
         @for (place of column.placed; track place.item.id) {
           @let cls = place.item;
           <li
             class="slot"
+            cdkDrag
+            [cdkDragData]="cls"
+            [cdkDragDisabled]="!editable() || savingIds().has(cls.id)"
+            (cdkDragStarted)="dragStarted(cls)"
+            (cdkDragMoved)="dragMoved($event)"
+            (cdkDragEnded)="dragEnded()"
+            [class.saving]="savingIds().has(cls.id)"
             [style.top.px]="top(cls.start)"
             [style.height.px]="blockHeight(cls.duration)"
             [style.left.%]="(place.column / place.columns) * 100"
@@ -41,6 +72,13 @@
               }
             </button>
           </li>
+        }
+        @if (preview(); as p) {
+          @if (p.day === column.day) {
+            <li class="ghost" [class.clash]="p.clash" [style.top.px]="top(p.start)" [style.height.px]="blockHeight(p.duration)" aria-hidden="true">
+              {{ formatTime(p.start) }}
+            </li>
+          }
         }
         @if (column.day === today() && nowTop() !== null) {
           <li class="now" [style.top.px]="nowTop()" aria-hidden="true"></li>

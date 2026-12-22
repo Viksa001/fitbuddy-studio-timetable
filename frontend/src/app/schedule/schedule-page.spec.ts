@@ -104,6 +104,27 @@ describe('Schedule page', () => {
     expect(blocks()).toEqual([]);
   });
 
+  it('classes cannot be dragged until the manager unlocks editing', async () => {
+    await harness.navigateByUrl('/schedule');
+    await answer();
+    const slots = () => [...page().querySelectorAll('.slot')];
+    expect(slots().every((s) => s.classList.contains('cdk-drag-disabled'))).toBe(true);
+
+    const key = page().querySelector<HTMLInputElement>('input[type=password]')!;
+    expect(page().querySelector('label')?.textContent).toContain('Manager key'); // the key field is labelled
+    key.value = 'the-key';
+    page().querySelector<HTMLFormElement>('form.unlock')!.requestSubmit();
+    await harness.fixture.whenStable();
+
+    expect(page().textContent).toContain('Editing is on');
+    expect(slots().some((s) => s.classList.contains('cdk-drag-disabled'))).toBe(false);
+    expect(page().querySelector('.drag-status')?.textContent).toContain('Drag a class to another day or time');
+
+    page().querySelector<HTMLButtonElement>('.editing button')!.click(); // Lock
+    await harness.fixture.whenStable();
+    expect(slots().every((s) => s.classList.contains('cdk-drag-disabled'))).toBe(true);
+  });
+
   it('Try again asks the server for everything again, and the page recovers', async () => {
     await harness.navigateByUrl('/schedule');
     await answer('fail');

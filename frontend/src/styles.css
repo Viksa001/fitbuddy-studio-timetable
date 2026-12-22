@@ -36,8 +36,8 @@ a { color: var(--accent); }
 .page-head { margin-bottom: 1.25rem; }
 .spaced { margin-top: 1rem; }
 
-select, button { font: inherit; }
-select {
+select, input, button { font: inherit; }
+select, input {
   padding: 0.45rem 0.6rem;
   border: 1px solid #8c959f;
   border-radius: 6px;

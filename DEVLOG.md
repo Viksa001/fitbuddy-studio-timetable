@@ -28,9 +28,9 @@ flowing, plus the repo link and a deployed URL. Claude Code helped me with the c
 
 **What went wrong.**
 - `ng new` said the folder was already under version control, because my Desktop folder is itself
-  a git repo. Claude Code ran `git init` inside the project folder so the project has its own history.
+  a git repo. Claude ran `git init` inside the project folder so the project has its own history.
 - On the screenshots, 30-minute classes in the calendar cut their text in half. The blocks were
-  too short for two lines. Claude Code made the hour rows taller, and short classes now show only
+  too short for two lines. Claude made the hour rows taller, and short classes now show only
   their name (the time is in the details panel and the screen-reader label).
 - The overview's two panels had different widths, because a long table pushed its column wider.
   Fixed with `minmax(0, 1fr)`.
@@ -49,3 +49,56 @@ wanted one link with everything, so both were joined into this repository with `
 
 **Next.** Deploy (Neon, Render, Netlify). After the checkpoint: login with roles, then
 drag-and-drop with a clash check, rollback and a keyboard alternative.
+
+## 2026-12-13: deployment
+
+- Deployed the frontend on Netlify and the API on Render. Skipped Neon for now:
+  the checkpoint app only reads data, and the API loads the same demo week on every start.
+- The first live page showed "Some of the studio's data could not be loaded": I hadn't set
+  `CORS_ALLOWED_ORIGINS` on Render yet, so the browser blocked the requests. The Netlify site was
+  also private at first (only visible when logged in), so I made it public.
+
+## 2026-12-23: route with a parameter, and drag-and-drop rescheduling
+
+**Plan.** I started with the smaller missing requirement (a route with a parameter)
+and then drag-and-drop rescheduling, one of the two changes from the proposal response. Login with
+roles will be implemented in a future session. Claude Code helped me with parts of the code and the tests to ensure the implementation is correct.
+
+- **`/instructors/:id`**: one instructor's week (calendar, list, weekly hours), linked from the
+  overview and the class details. The id comes in as a component input (`withComponentInputBinding`)
+  and `numberAttribute` turns it into a number; `/instructors/abc` shows "Instructor not found".
+- **Drag and drop** each day column is a
+  `cdkDropList`, each class a `cdkDrag`. The new day comes from the column it is dropped on, the new
+  time from how far it was dragged, rounded to 15 minutes.
+- **Live clash check**: while dragging, a ghost shows where the class would land and turns red with
+  the reason (room already booked, or the instructor is already scheduled at that point). The check is a plain
+  function (`findClash` in `reschedule.ts`) with its own tests, as tasked.
+- **Saving:** the move shows at once and is then saved; if the server refuses, the class goes back
+  and the page says why.
+- **Keyboard alternative**: a "Move to" form (day and start time) in the class details, with the same
+  live check.
+
+**Decisions.**
+
+- *Manager-only without a login yet:* the API only accepts changes with its key, and a key in the code
+  would be public. So the manager types the key on the page; it is kept in memory only, and a reload
+  locks editing again. The login with roles will replace this.
+- *Quick repeated moves:* a class cannot be moved again until its save is answered. I chose this over
+  queueing moves because it is simpler and a rollback then always goes back to the place the server
+  confirmed. The professor's notes for other projects mention the bug where two quick moves that both
+  fail leave the item in the middle slot; there is a test for exactly that case.
+- *Rollback is the same function as a move* (`applyMove` with the remembered place), so undoing one
+  class can never move a different one.
+
+**What went wrong.**
+
+- Claude's first test for the clash check was muddled (the test data had no possible clash), so
+  it was rewritten with data where one exists.
+- The first version of the drag status line only appeared while dragging, which would push the
+  calendar down in the middle of a drag and throw off where the class lands. Now the line is always
+  there while editing.
+- To check that the tests catch real bugs, I removed the "wait while saving" rule and then the
+  rollback on purpose: 3 and 4 tests failed, so the tests do their job.
+
+**Next**:
+login with manager and instructor roles.

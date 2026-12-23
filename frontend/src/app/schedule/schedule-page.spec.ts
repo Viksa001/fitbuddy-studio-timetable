@@ -113,7 +113,7 @@ describe('Schedule page', () => {
     const key = page().querySelector<HTMLInputElement>('input[type=password]')!;
     expect(page().querySelector('label')?.textContent).toContain('Manager key'); // the key field is labelled
     key.value = 'the-key';
-    page().querySelector<HTMLFormElement>('form.unlock')!.requestSubmit();
+    page().querySelector('form.unlock')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await harness.fixture.whenStable();
 
     expect(page().textContent).toContain('Editing is on');
@@ -130,7 +130,7 @@ describe('Schedule page', () => {
     await answer(); // Monday: HIIT 18:00–18:45 in Studio A (Marko), Spin Express 18:30–19:15 in the Spin Room (Bojan)
     const key = page().querySelector<HTMLInputElement>('input[type=password]')!;
     key.value = 'the-key';
-    page().querySelector<HTMLFormElement>('form.unlock')!.requestSubmit();
+    page().querySelector('form.unlock')!.dispatchEvent(new Event('submit', { cancelable: true }));
     page().querySelector<HTMLButtonElement>('.block')!.click(); // open HIIT
     await harness.fixture.whenStable();
 
@@ -160,7 +160,7 @@ describe('Schedule page', () => {
     time.dispatchEvent(new Event('input'));
     await harness.fixture.whenStable();
     expect(moveButton().disabled).toBe(false);
-    form().requestSubmit();
+    form().dispatchEvent(new Event('submit', { cancelable: true }));
     await harness.fixture.whenStable();
 
     // Optimistic: the details already show Friday while the save is on its way.

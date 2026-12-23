@@ -1,7 +1,9 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../environments/environment';
+import { managerKeyInterceptor } from './manager-key-interceptor';
+import { ManagerSession } from './manager-session';
 import { Rescheduler } from './rescheduler';
 import { StudioStore } from './studio-store';
 
@@ -22,12 +24,16 @@ describe('Rescheduler', () => {
   let http: HttpTestingController;
   let store: StudioStore;
   let rescheduler: Rescheduler;
+  let session: ManagerSession;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(withInterceptors([managerKeyInterceptor])), provideHttpClientTesting()],
+    });
     http = TestBed.inject(HttpTestingController);
     store = TestBed.inject(StudioStore);
     rescheduler = TestBed.inject(Rescheduler);
+    session = TestBed.inject(ManagerSession);
     TestBed.tick();
     http.expectOne(`${API}/rooms?size=1000`).flush({ content: [studioA, loft] });
     http.expectOne(`${API}/instructors?size=1000`).flush({ content: [ana, marko] });
@@ -51,8 +57,8 @@ describe('Rescheduler', () => {
     expect(placeOf(1)).toBe('MONDAY 540');
   });
 
-  it('shows the move at once, then saves it with the manager key', async () => {
-    rescheduler.unlock('the-key');
+  it('shows the move at once, then saves it (the interceptor adds the manager key)', async () => {
+    session.unlock('the-key');
     const done = rescheduler.move({ id: 1, day: 'WEDNESDAY', start: 600 });
 
     expect(placeOf(1)).toBe('WEDNESDAY 600'); // optimistic: before the server answers
@@ -72,7 +78,7 @@ describe('Rescheduler', () => {
   });
 
   it('puts the class back and says why when saving fails', async () => {
-    rescheduler.unlock('the-key');
+    session.unlock('the-key');
     const done = rescheduler.move({ id: 1, day: 'WEDNESDAY', start: 600 });
     const { body, ...options } = fail(409, 'The slot is already taken!');
     saveRequest(1).flush(body, options);
@@ -86,7 +92,7 @@ describe('Rescheduler', () => {
   });
 
   it('refuses a clashing move without asking the server', async () => {
-    rescheduler.unlock('the-key');
+    session.unlock('the-key');
     await rescheduler.move({ id: 1, day: 'MONDAY', start: 11 * 60 + 30 }); // on top of Yoga in Studio A
     http.expectNone(`${API}/classes/1/schedule`);
     expect(placeOf(1)).toBe('MONDAY 540');
@@ -97,7 +103,7 @@ describe('Rescheduler', () => {
   });
 
   it('a second quick move of the same class waits; if the first save fails, the class goes back to where it started', async () => {
-    rescheduler.unlock('the-key');
+    session.unlock('the-key');
     const first = rescheduler.move({ id: 1, day: 'TUESDAY', start: 600 }); // Monday → Tuesday, saving…
     await rescheduler.move({ id: 1, day: 'FRIDAY', start: 600 }); // ignored while the first save runs
     expect(placeOf(1)).toBe('TUESDAY 600');
@@ -111,7 +117,7 @@ describe('Rescheduler', () => {
   });
 
   it('rolling back one class keeps another class that was moved and saved meanwhile', async () => {
-    rescheduler.unlock('the-key');
+    session.unlock('the-key');
     const pilatesMove = rescheduler.move({ id: 1, day: 'TUESDAY', start: 600 });
     const yogaMove = rescheduler.move({ id: 2, day: 'SUNDAY', start: 600 });
     const requests = http.match({ method: 'POST' });
@@ -127,13 +133,13 @@ describe('Rescheduler', () => {
   });
 
   it('locks editing again when the server does not accept the key', async () => {
-    rescheduler.unlock('wrong');
+    session.unlock('wrong');
     const done = rescheduler.move({ id: 1, day: 'TUESDAY', start: 600 });
     const { body, ...options } = fail(401, 'Invalid API key');
     saveRequest(1).flush(body, options);
     await done;
 
-    expect(rescheduler.canEdit()).toBe(false);
+    expect(session.canEdit()).toBe(false);
     expect(placeOf(1)).toBe('MONDAY 540');
     expect(rescheduler.notice()?.text).toContain('The manager key was not accepted');
   });

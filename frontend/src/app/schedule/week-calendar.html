@@ -45,11 +45,11 @@
             class="slot"
             cdkDrag
             [cdkDragData]="cls"
-            [cdkDragDisabled]="!editable() || savingIds().has(cls.id)"
+            [cdkDragDisabled]="!editable() || savingIds().includes(cls.id)"
             (cdkDragStarted)="dragStarted(cls)"
             (cdkDragMoved)="dragMoved($event)"
             (cdkDragEnded)="dragEnded()"
-            [class.saving]="savingIds().has(cls.id)"
+            [class.saving]="savingIds().includes(cls.id)"
             [style.top.px]="top(cls.start)"
             [style.height.px]="blockHeight(cls.duration)"
             [style.left.%]="(place.column / place.columns) * 100"

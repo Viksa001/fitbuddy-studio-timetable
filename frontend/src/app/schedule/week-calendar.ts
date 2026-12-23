@@ -6,7 +6,7 @@ import { roomColor } from '../shared/room-colors';
 import { DayNamePipe, TimeRangePipe } from '../shared/time-pipes';
 import { classesOn } from '../studio/stats';
 import { layoutDay, visibleRange } from './calendar-layout';
-import { Move, startAfterDrag } from './reschedule';
+import { findClash, Move, startAfterDrag } from './reschedule';
 
 /** Height of one hour on screen. Every position is minutes × HOUR_PX / 60. */
 const HOUR_PX = 56; // the hour lines in week-calendar.css use the same number
@@ -30,10 +30,10 @@ export class WeekCalendar {
   readonly selected = output<ScheduledClass>();
 
   readonly editable = input(false);
-  /** Classes whose move is being saved: they cannot be dragged until the server answers. */
-  readonly savingIds = input<ReadonlySet<number>>(new Set());
-  /** The clash check for the live preview while dragging (null: the place is free). */
-  readonly check = input<(move: Move) => string | null>(() => null);
+  /** Ids of classes whose move is being saved: they cannot be dragged until the server answers. */
+  readonly savingIds = input<readonly number[]>([]);
+  /** The whole timetable, for the live clash check (the calendar may show only a filtered part). */
+  readonly timetable = input<readonly ScheduledClass[]>([]);
   readonly moved = output<Move>();
 
   protected readonly days = DAYS;
@@ -75,7 +75,7 @@ export class WeekCalendar {
     const drag = this.drag();
     if (!drag) return null;
     const move: Move = { id: drag.cls.id, day: drag.day, start: startAfterDrag(drag.cls.start, drag.dy, HOUR_PX) };
-    return { ...move, duration: drag.cls.duration, clash: this.check()(move) };
+    return { ...move, duration: drag.cls.duration, clash: findClash(this.timetable(), move) };
   });
 
   protected dragStarted(cls: ScheduledClass): void {

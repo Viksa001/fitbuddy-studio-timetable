@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ScheduledClass } from '../core/models';
 import { DAYS, DayOfWeek, formatTime, toMinutes } from '../core/time';
 import { DayNamePipe, TimeRangePipe } from '../shared/time-pipes';
-import { isSamePlace, Move, STEP } from './reschedule';
+import { findClash, isSamePlace, Move, STEP } from './reschedule';
 
 // What the manager or instructor sees after clicking a class on the calendar.
 // When editing is unlocked it also has a "Move to" form: the keyboard alternative to dragging
@@ -18,7 +18,8 @@ export class ClassDetails {
   readonly cls = input.required<ScheduledClass>();
   readonly editable = input(false);
   readonly saving = input(false);
-  readonly check = input<(move: Move) => string | null>(() => null);
+  /** The whole timetable, for the live clash check. */
+  readonly timetable = input<readonly ScheduledClass[]>([]);
   readonly closed = output<void>();
   readonly moveTo = output<Move>();
 
@@ -44,7 +45,7 @@ export class ClassDetails {
   protected readonly problem = computed(() => {
     if (Number.isNaN(this.start())) return 'Enter a start time.';
     if (this.start() % STEP !== 0) return 'Choose a time in steps of 15 minutes, for example 09:15.';
-    return this.unchanged() ? null : this.check()(this.move());
+    return this.unchanged() ? null : findClash(this.timetable(), this.move());
   });
 
   protected setDay(value: string): void {

@@ -5,10 +5,10 @@
 
 <section class="editing card" aria-labelledby="editing-title">
   <h2 id="editing-title">Manager editing</h2>
-  @if (rescheduler.canEdit()) {
+  @if (session.canEdit()) {
     <p>
       <span>Editing is on: drag a class to another day or time, or open it and use <strong>Move to</strong>.</span>
-      <button type="button" (click)="rescheduler.lock()">Lock</button>
+      <button type="button" (click)="session.lock()">Lock</button>
     </p>
   } @else {
     <form class="unlock" (submit)="unlock($event, keyInput)">
@@ -79,9 +79,9 @@
   @if (selectedClass(); as cls) {
     <app-class-details
       [cls]="cls"
-      [editable]="rescheduler.canEdit()"
-      [saving]="rescheduler.saving().has(cls.id)"
-      [check]="check"
+      [editable]="session.canEdit()"
+      [saving]="rescheduler.isSaving(cls.id)"
+      [timetable]="store.classes()"
       (closed)="selectedId.set(undefined)"
       (moveTo)="rescheduler.move($event)"
     />
@@ -90,9 +90,9 @@
   <app-week-calendar
     [classes]="visible()"
     [selectedId]="selectedId()"
-    [editable]="rescheduler.canEdit()"
+    [editable]="session.canEdit()"
     [savingIds]="rescheduler.saving()"
-    [check]="check"
+    [timetable]="store.classes()"
     (selected)="selectedId.set($event.id)"
     (moved)="rescheduler.move($event)"
   />

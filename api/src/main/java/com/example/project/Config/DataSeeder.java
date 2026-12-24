@@ -1,5 +1,8 @@
 package com.example.project.Config;
 
+import com.example.project.Auth.AppUser;
+import com.example.project.Auth.AppUserRepository;
+import com.example.project.Auth.Role;
 import com.example.project.Entity.FitnessClass;
 import com.example.project.Entity.Instructor;
 import com.example.project.Entity.Room;
@@ -8,6 +11,7 @@ import com.example.project.Repository.InstructorRepository;
 import com.example.project.Repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.DayOfWeek;
@@ -16,21 +20,33 @@ import java.time.LocalTime;
 import java.util.List;
 
 // Runs once at startup. On an empty database it creates a studio week (rooms, instructors,
-// classes), so the deployed app has data to show. Turn it off with SEED_DEMO_DATA=false.
+// classes) and two demo accounts, so the deployed app has data to show. Turn it off with
+// SEED_DEMO_DATA=false. The account passwords come from MANAGER_PASSWORD and INSTRUCTOR_PASSWORD.
 @Component
 public class DataSeeder implements CommandLineRunner {
 
     private final RoomRepository rooms;
     private final InstructorRepository instructors;
     private final FitnessClassRepository classes;
+    private final AppUserRepository users;
+    private final PasswordEncoder passwordEncoder;
     private final boolean seedDemoData;
+    private final String managerPassword;
+    private final String instructorPassword;
 
     public DataSeeder(RoomRepository rooms, InstructorRepository instructors, FitnessClassRepository classes,
-                      @Value("${app.seed.demo-data}") boolean seedDemoData) {
+                      AppUserRepository users, PasswordEncoder passwordEncoder,
+                      @Value("${app.seed.demo-data}") boolean seedDemoData,
+                      @Value("${app.seed.manager-password}") String managerPassword,
+                      @Value("${app.seed.instructor-password}") String instructorPassword) {
         this.rooms = rooms;
         this.instructors = instructors;
         this.classes = classes;
+        this.users = users;
+        this.passwordEncoder = passwordEncoder;
         this.seedDemoData = seedDemoData;
+        this.managerPassword = managerPassword;
+        this.instructorPassword = instructorPassword;
     }
 
     @Override
@@ -38,6 +54,16 @@ public class DataSeeder implements CommandLineRunner {
         if (seedDemoData && rooms.count() == 0) {
             seedStudio();
         }
+        if (seedDemoData && users.count() == 0) {
+            seedUsers();
+        }
+    }
+
+    private void seedUsers() {
+        users.save(new AppUser("manager", passwordEncoder.encode(managerPassword), Role.MANAGER, null));
+        // the instructor account belongs to the first instructor (Ana in the demo week)
+        instructors.findAll().stream().findFirst().ifPresent(first ->
+                users.save(new AppUser("instructor", passwordEncoder.encode(instructorPassword), Role.INSTRUCTOR, first)));
     }
 
     private void seedStudio() {

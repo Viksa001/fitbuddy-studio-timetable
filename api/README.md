@@ -16,16 +16,30 @@ Run the application using:
 
 ---
 
-# API Key
+# Login and roles
 
-Reading data (GET requests) is public, so the Angular frontend can show the timetable without a key.
-Every request that changes data (POST, PUT, DELETE) must include the following header:
+Reading data (GET requests) is public. Changing data (POST, PUT, DELETE) needs a login token from
+a **manager** account; an **instructor** account can only read (403).
 
-```text
-X-API-Key: demo-key-2026
+Log in to get a token:
+
+```bash
+curl -X POST http://localhost:8080/auth/login \
+-H "Content-Type: application/json" \
+-d '{"username":"manager","password":"manager123"}'
 ```
 
-In production the key is set with the `API_KEY` environment variable.
+The answer has `token`, `username`, `role` and `instructorId` (only for instructors). Send the token with
+every change:
+
+```text
+Authorization: Bearer <token>
+```
+
+Demo accounts (created on an empty database): `manager` / `manager123`, and `instructor` /
+`instructor123` (the instructor Ana Petrovska). In production the passwords are set with
+`MANAGER_PASSWORD` and `INSTRUCTOR_PASSWORD`, and the tokens are signed with `JWT_SECRET`.
+A token is valid for 8 hours.
 
 ---
 
@@ -40,9 +54,11 @@ variables are used:
 | `PORT` | `8080` | port to listen on (set by Render) |
 | `DB_URL` | H2 in memory | e.g. `jdbc:postgresql://<host>/<db>?sslmode=require` (Neon) |
 | `DB_USERNAME`, `DB_PASSWORD` | `sa`, `password` | database login |
-| `API_KEY` | `demo-key-2026` | key needed to change data |
+| `JWT_SECRET` | a development value | secret for signing login tokens, at least 32 characters |
+| `MANAGER_PASSWORD` | `manager123` | password of the demo `manager` account |
+| `INSTRUCTOR_PASSWORD` | `instructor123` | password of the demo `instructor` account |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | the frontend's address(es), comma separated |
-| `SEED_DEMO_DATA` | `true` | create the demo week on an empty database |
+| `SEED_DEMO_DATA` | `true` | create the demo week and the demo accounts on an empty database |
 
 The `Dockerfile` builds and runs the API in a container (used for the deployment on Render).
 
@@ -61,7 +77,7 @@ Two fitness classes cannot be scheduled in the same room at the same day and sta
 ```bash
 curl -X POST http://localhost:8080/rooms \
 -H "Content-Type: application/json" \
--H "X-API-Key: demo-key-2026" \
+-H "Authorization: Bearer <token>" \
 -d '{"name":"Room A"}'
 ```
 
@@ -72,7 +88,7 @@ curl -X POST http://localhost:8080/rooms \
 ```bash
 curl -X POST http://localhost:8080/instructors \
 -H "Content-Type: application/json" \
--H "X-API-Key: demo-key-2026" \
+-H "Authorization: Bearer <token>" \
 -d '{"name":"John Smith"}'
 ```
 
@@ -83,7 +99,7 @@ curl -X POST http://localhost:8080/instructors \
 ```bash
 curl -X POST http://localhost:8080/classes \
 -H "Content-Type: application/json" \
--H "X-API-Key: demo-key-2026" \
+-H "Authorization: Bearer <token>" \
 -d '{"name":"Yoga"}'
 ```
 
@@ -94,7 +110,7 @@ curl -X POST http://localhost:8080/classes \
 ```bash
 curl -X POST http://localhost:8080/classes/1/schedule \
 -H "Content-Type: application/json" \
--H "X-API-Key: demo-key-2026" \
+-H "Authorization: Bearer <token>" \
 -d '{
   "dayOfWeek":"MONDAY",
   "startTime":"18:00:00",
@@ -110,7 +126,7 @@ curl -X POST http://localhost:8080/classes/1/schedule \
 
 ```bash
 curl -X DELETE http://localhost:8080/schedule/1 \
--H "X-API-Key: demo-key-2026"
+-H "Authorization: Bearer <token>"
 ```
 
 ---
@@ -118,8 +134,7 @@ curl -X DELETE http://localhost:8080/schedule/1 \
 ## 6. Reporting Endpoint — Busiest Rooms
 
 ```bash
-curl -X GET http://localhost:8080/reports/busiest-rooms \
--H "X-API-Key: demo-key-2026"
+curl -X GET http://localhost:8080/reports/busiest-rooms
 ```
 
 

@@ -100,5 +100,17 @@ roles will be implemented in a future session. Claude Code helped me with parts 
 - To check that the tests catch real bugs, I removed the "wait while saving" rule and then the
   rollback on purpose: 3 and 4 tests failed, so the tests do their job.
 
-**Next**:
-login with manager and instructor roles.
+**Next: login with manager and instructor roles**
+
+## 2026-12-24: Login with roles
+- The API has now a login functionality with two roles. In order to change the timetable a manager token is needed and an instructor is only allowed to read. 
+- Reading stays public and the only thing that requires a login is performing changes to the table. In order to enhance security, passwords are stored as BCrypt hashes instead of plain text.
+
+**What went wrong:**
+- As the login functionality isn't fully implemented, I tested the login with curl and both commands returned a 401 because the generated token wasn't pasted correctly. In order to overcome this issue I saved it as a variable named $TOKEN.
+
+**Where AI helped:**
+- Claude code was used for assistance with writing parts of the API and I tested it with curl. 
+
+**What's next:**
+- Finish the login functionality by adding a login page in the app

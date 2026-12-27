@@ -6,9 +6,5 @@
 .summary { color: var(--muted); margin: 0 0 0.75rem; }
 app-class-details { margin-bottom: 1rem; max-width: 30rem; }
 
-.editing { margin-bottom: 1rem; max-width: 46rem; }
-.editing p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-.unlock { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; }
-.hint { margin-top: 0.4rem; font-size: 0.9rem; }
 .notice { margin: 0 0 0.75rem; font-weight: 600; color: #1a7f37; }
 .notice.error { color: var(--error); }

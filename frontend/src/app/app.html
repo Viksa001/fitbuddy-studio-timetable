@@ -1,9 +1,19 @@
 <header class="topbar">
-  <a class="brand" routerLink="/">FitBuddy <span>Studio Timetable</span></a>
-  <nav aria-label="Main">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Overview</a>
-    <a routerLink="/schedule" routerLinkActive="active">Schedule</a>
-  </nav>
+  <span class="brand">FitBuddy <span>Studio Timetable</span></span>
+  @if (session.user(); as user) {
+    <nav aria-label="Main">
+      @if (session.isManager()) {
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Overview</a>
+        <a routerLink="/schedule" routerLinkActive="active">Schedule</a>
+      } @else {
+        <a [routerLink]="session.homeUrl()" routerLinkActive="active">My week</a>
+      }
+    </nav>
+    <p class="who">
+      {{ user.username }} ({{ session.isManager() ? 'manager' : 'instructor' }})
+      <button type="button" (click)="logout()">Log out</button>
+    </p>
+  }
 </header>
 
 <main>

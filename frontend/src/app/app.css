@@ -10,6 +10,7 @@
 .brand { font-weight: 800; font-size: 1.15rem; color: var(--accent); text-decoration: none; }
 .brand span { color: var(--text); font-weight: 600; }
 
+.who { margin: 0 0 0 auto; display: flex; align-items: center; gap: 0.6rem; color: var(--muted); }
 nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 nav a {
   color: var(--text);

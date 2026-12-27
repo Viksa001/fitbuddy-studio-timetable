@@ -6,7 +6,7 @@ import { DayNamePipe, TimeRangePipe } from '../shared/time-pipes';
 import { findClash, isSamePlace, Move, STEP } from './reschedule';
 
 // What the manager or instructor sees after clicking a class on the calendar.
-// When editing is unlocked it also has a "Move to" form: the keyboard alternative to dragging
+// For the manager it also has a "Move to" form: the keyboard alternative to dragging
 // (the professor asked for one), with the same live clash check.
 @Component({
   selector: 'app-class-details',

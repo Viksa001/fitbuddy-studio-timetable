@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { Session } from '../auth/session';
 import { environment } from '../../environments/environment';
 import { describeError } from '../core/errors';
 import { toScheduledClass, toScheduleRequestDto } from '../core/studio-dto';
 import { dayLabel, formatTime } from '../core/time';
 import { applyMove, findClash, isSamePlace, Move, placeOf } from '../schedule/reschedule';
-import { ManagerSession } from './manager-session';
 import { StudioStore } from './studio-store';
 
 const API = environment.apiUrl;
@@ -18,7 +18,7 @@ export interface Notice {
 }
 
 // Moving classes on the timetable (the drag on the calendar and the "Move to…" form both end here).
-// Only the manager may move classes (ManagerSession); managerKeyInterceptor adds their key to the save.
+// Only a logged-in manager may move classes; authInterceptor adds their token to the save.
 //
 // A move is optimistic (Lecture 11): it shows at once, is saved, and goes back if saving fails.
 // Quick repeated moves: a class whose move is still being saved cannot be moved again until the
@@ -28,7 +28,7 @@ export interface Notice {
 export class Rescheduler {
   private readonly http = inject(HttpClient);
   private readonly store = inject(StudioStore);
-  private readonly session = inject(ManagerSession);
+  private readonly session = inject(Session);
 
   /** Ids of the classes whose move is being saved right now. */
   readonly saving = signal<readonly number[]>([]);
@@ -40,7 +40,7 @@ export class Rescheduler {
 
   async move(move: Move): Promise<void> {
     const cls = this.store.classes().find((c) => c.id === move.id);
-    if (!cls || !this.session.canEdit() || this.isSaving(move.id) || isSamePlace(cls, move)) return;
+    if (!cls || !this.session.isManager() || this.isSaving(move.id) || isSamePlace(cls, move)) return;
 
     const clash = findClash(this.store.classes(), move);
     if (clash) {
@@ -65,11 +65,12 @@ export class Rescheduler {
       this.notice.set({ text: `${cls.name} moved to ${where(move)}.`, isError: false });
     } catch (error) {
       this.store.schedule.update((list) => applyMove(list, before)); // 3. it failed: roll back, and say so
-      const status = (error as { status?: number }).status;
-      if (status === 401) this.session.lock();
-      const reason =
-        status === 401 ? 'The manager key was not accepted, so editing is locked again.' : describeError(error);
-      this.notice.set({ text: `${cls.name} could not be moved and is back at ${where(before)}. ${reason}`, isError: true });
+      // describeError shows the API's own message, e.g. 403 "Only a manager can change the timetable".
+      // A 401 (expired login) also sends the user to the login page (unauthorizedInterceptor).
+      this.notice.set({
+        text: `${cls.name} could not be moved and is back at ${where(before)}. ${describeError(error)}`,
+        isError: true,
+      });
     } finally {
       this.setSaving(move.id, false);
     }

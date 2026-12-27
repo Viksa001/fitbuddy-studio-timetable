@@ -19,16 +19,39 @@ frontend was started for this course project, and the two were joined into this 
 
 ## Pages
 
-| Route | Page |
-| --- | --- |
-| `/` | Overview: totals, busiest rooms, today's classes, instructor hours |
-| `/schedule` | Weekly calendar with room and instructor filters (`?room=3&instructor=2`) and class details; the manager can move classes here |
-| `/instructors/:id` | One instructor's week: their classes on the calendar and as a list, and their weekly hours (linked from the overview and the class details) |
-| anything else | Not found |
+| Route | Page | Who |
+| --- | --- | --- |
+| `/login` | Log in | everyone |
+| `/` | Overview: totals, busiest rooms, today's classes, instructor hours | manager |
+| `/schedule` | Weekly calendar with room and instructor filters (`?room=3&instructor=2`) and class details; the manager can move classes here | manager |
+| `/instructors/:id` | One instructor's week: their classes on the calendar and as a list, and their weekly hours (linked from the overview and the class details) | manager: any week; instructor: only their own |
+| anything else | Not found | everyone |
+
+## Login and roles
+
+Every page except `/login` needs a login. There are two roles:
+
+- **Manager:** sees the overview and the schedule, and can move classes.
+- **Instructor:** sees only their own week and their weekly hours (read-only). The menu shows just
+  "My week"; opening another page sends them back to it.
+
+Demo accounts (created by the API when it starts with an empty database):
+
+| Username | Password | Role |
+| --- | --- | --- |
+| `manager` | `manager123` | manager |
+| `instructor` | `instructor123` | instructor (Ana Petrovska) |
+
+The API answers `POST /auth/login` with a JWT. The app keeps it in memory only, like the Lecture 12
+security lab, so a reload logs you out. An interceptor adds `Authorization: Bearer <token>` to
+requests to the API (never to other servers). If the API answers 401 to a request that had a token
+(the login expired), the app logs out and goes to the login page. The route guards only keep the
+menu and pages tidy: the real check is in the API, which refuses changes without a manager's token
+(401 without a login, 403 for an instructor), and the page shows the API's message.
 
 ## Moving classes (manager)
 
-On `/schedule`, the manager unlocks editing with the manager key, then moves a class in one of two ways:
+On `/schedule`, the manager moves a class in one of two ways:
 
 - **Drag and drop** (`@angular/cdk/drag-drop`): drag a class to another day or time. While dragging, a
   ghost shows where it would land, in steps of 15 minutes, and turns red with the reason if that place
@@ -40,10 +63,6 @@ goes back to where it was and the page says why. A class that is still being sav
 again, so two quick moves can never leave it on an in-between slot. The clash check and the
 move/rollback logic are plain functions in `frontend/src/app/schedule/reschedule.ts`, with unit tests.
 
-The manager key is the API's `API_KEY`. It is typed in on the page and kept in memory only (a reload
-locks editing again); it is never in the code, because everything in the frontend bundle is public.
-Until there is a login, this key is what makes moving classes manager-only.
-
 ## Status at the checkpoint (December 14)
 
 The checkpoint asks for a working skeleton: routing, 2–3 real screens and real data flowing.
@@ -54,9 +73,10 @@ filters, and the not-found page, all reading live data from the API.
 
 - `/instructors/:id`, a route with a parameter.
 - Drag-and-drop rescheduling with a live clash check, optimistic saving with rollback, safe quick
-  moves, a keyboard "Move to" form, and manager-only editing (one of the two changes the professor asked for).
-
-Still planned: login with manager and instructor roles (the other change), which will replace the manager key.
+  moves, and a keyboard "Move to" form (one of the two changes the professor asked for).
+- Login with manager and instructor roles (the other change): JWT login in the API, a login page,
+  route guards, a token interceptor, a menu for each role, and 401/403 handling. It replaced the
+  earlier manager key.
 
 ## Running it locally
 
@@ -74,8 +94,9 @@ You need Node 22 or newer and Java 17 or newer.
 In `frontend/`, `npm test -- --watch=false` runs the unit tests (Vitest). They cover the time
 helpers, the mapping of API data (both directions), error messages, the statistics, the calendar
 overlap layout, the clash check and rollback logic, saving a move (optimistic update, rollback,
-quick repeated moves, a refused key), the schedule page with the unlock and Move to flows, the
-instructor page and the menu.
+quick repeated moves, a refused move), the schedule page with dragging and the Move to flow, the
+instructor page, the menu for each role, and the login (wrong password, going back to the page you
+wanted, an instructor kept to their own week, the token sent only to the API, logging out on a 401).
 
 ## Deployment
 

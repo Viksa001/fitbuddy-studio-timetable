@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { roomColor } from '../shared/room-colors';
-import { ManagerSession } from '../studio/manager-session';
+import { Session } from '../auth/session';
 import { Rescheduler } from '../studio/rescheduler';
 import { StudioStore } from '../studio/studio-store';
 import { ClassDetails } from './class-details';
@@ -16,7 +16,7 @@ function toId(value: string | undefined): number | undefined {
 // /schedule?room=2&instructor=3 — the weekly calendar, filtered by room and instructor.
 // The filters live in the URL (Lecture 09: "the URL is the state"): a filtered view can be
 // bookmarked, shared and survives a reload. The query parameters arrive as inputs.
-// A manager can unlock editing (ManagerSession) and then drag classes to move them (Rescheduler).
+// The manager can drag classes to move them, or use Move to in the details (Rescheduler).
 @Component({
   selector: 'app-schedule-page',
   imports: [WeekCalendar, ClassDetails, RouterLink],
@@ -28,7 +28,7 @@ export class SchedulePage {
   readonly instructor = input<string>();
 
   protected readonly store = inject(StudioStore);
-  protected readonly session = inject(ManagerSession);
+  protected readonly session = inject(Session);
   protected readonly rescheduler = inject(Rescheduler);
   private readonly router = inject(Router);
 
@@ -51,15 +51,6 @@ export class SchedulePage {
   /** Changing a filter changes the URL; the input, and so the calendar, follow. */
   protected filter(name: 'room' | 'instructor', value: string): void {
     void this.router.navigate(['/schedule'], { queryParams: { [name]: value || null }, queryParamsHandling: 'merge' });
-  }
-
-  /** The manager typed the key and pressed Unlock (a template reference variable, as in Lecture 09). */
-  protected unlock(event: Event, keyInput: HTMLInputElement): void {
-    event.preventDefault();
-    if (!keyInput.value.trim()) return;
-    this.session.unlock(keyInput.value);
-    this.rescheduler.notice.set(null);
-    keyInput.value = '';
   }
 
   protected color(roomId: number): string {

@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../../environments/environment';
+import { Session } from '../auth/session';
 import { SchedulePage } from './schedule-page';
 
 const API = environment.apiUrl;
@@ -104,33 +105,26 @@ describe('Schedule page', () => {
     expect(blocks()).toEqual([]);
   });
 
-  it('classes cannot be dragged until the manager unlocks editing', async () => {
+  const logInAsManager = () =>
+    TestBed.inject(Session).user.set({ token: 't', username: 'manager', role: 'MANAGER', instructorId: null });
+
+  it('only a logged-in manager can drag classes', async () => {
     await harness.navigateByUrl('/schedule');
     await answer();
     const slots = () => [...page().querySelectorAll('.slot')];
     expect(slots().every((s) => s.classList.contains('cdk-drag-disabled'))).toBe(true);
 
-    const key = page().querySelector<HTMLInputElement>('input[type=password]')!;
-    expect(page().querySelector('label')?.textContent).toContain('Manager key'); // the key field is labelled
-    key.value = 'the-key';
-    page().querySelector('form.unlock')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    logInAsManager();
     await harness.fixture.whenStable();
-
-    expect(page().textContent).toContain('Editing is on');
     expect(slots().some((s) => s.classList.contains('cdk-drag-disabled'))).toBe(false);
     expect(page().querySelector('.drag-status')?.textContent).toContain('Drag a class to another day or time');
-
-    page().querySelector<HTMLButtonElement>('.editing button')!.click(); // Lock
-    await harness.fixture.whenStable();
-    expect(slots().every((s) => s.classList.contains('cdk-drag-disabled'))).toBe(true);
   });
 
   it('moves a class with the keyboard form, checking for clashes as the manager types', async () => {
     await harness.navigateByUrl('/schedule');
     await answer(); // Monday: HIIT 18:00–18:45 in Studio A (Marko), Spin Express 18:30–19:15 in the Spin Room (Bojan)
-    const key = page().querySelector<HTMLInputElement>('input[type=password]')!;
-    key.value = 'the-key';
-    page().querySelector('form.unlock')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    logInAsManager();
+    await harness.fixture.whenStable();
     page().querySelector<HTMLButtonElement>('.block')!.click(); // open HIIT
     await harness.fixture.whenStable();
 

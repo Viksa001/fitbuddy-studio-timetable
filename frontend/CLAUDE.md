@@ -74,4 +74,4 @@ You are an expert in TypeScript, Angular, and scalable web application developme
   (`@angular/cdk` was approved for drag and drop).
 - Read with `httpResource`; write (POST/DELETE) with `HttpClient` in a service, then `reload()` or
   update the resource locally.
-- Never put the API key in the code or `environment.ts`: the bundle is public (Lecture 12).
+- Never put a secret (JWT secret, passwords) in the code or `environment.ts`: the bundle is public (Lecture 12). The login token stays in memory only.

@@ -1,26 +1,8 @@
 <header class="page-head">
   <h1>Weekly schedule</h1>
-  <p class="muted">Click a class to see its details.</p>
+  <p class="muted">Click a class to see its details, or drag it to another day or time.</p>
 </header>
 
-<section class="editing card" aria-labelledby="editing-title">
-  <h2 id="editing-title">Manager editing</h2>
-  @if (session.canEdit()) {
-    <p>
-      <span>Editing is on: drag a class to another day or time, or open it and use <strong>Move to</strong>.</span>
-      <button type="button" (click)="session.lock()">Lock</button>
-    </p>
-  } @else {
-    <form class="unlock" (submit)="unlock($event, keyInput)">
-      <label>
-        Manager key
-        <input #keyInput type="password" autocomplete="off" required />
-      </label>
-      <button type="submit">Unlock editing</button>
-    </form>
-    <p class="muted hint">Only the studio manager can move classes. The key is kept until you reload the page.</p>
-  }
-</section>
 
 @if (rescheduler.notice(); as notice) {
   <p class="notice" [class.error]="notice.isError" [attr.role]="notice.isError ? 'alert' : 'status'">{{ notice.text }}</p>
@@ -79,7 +61,7 @@
   @if (selectedClass(); as cls) {
     <app-class-details
       [cls]="cls"
-      [editable]="session.canEdit()"
+      [editable]="session.isManager()"
       [saving]="rescheduler.isSaving(cls.id)"
       [timetable]="store.classes()"
       (closed)="selectedId.set(undefined)"
@@ -90,7 +72,7 @@
   <app-week-calendar
     [classes]="visible()"
     [selectedId]="selectedId()"
-    [editable]="session.canEdit()"
+    [editable]="session.isManager()"
     [savingIds]="rescheduler.saving()"
     [timetable]="store.classes()"
     (selected)="selectedId.set($event.id)"

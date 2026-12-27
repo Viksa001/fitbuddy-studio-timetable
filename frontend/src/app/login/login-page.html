@@ -1,0 +1,26 @@
+<section class="card login">
+  <h1>Log in</h1>
+  @if (returnUrl()) {
+    <p class="muted" role="status">Log in to continue.</p>
+  }
+
+  <form (submit)="submit($event, username, password)">
+    <label>
+      Username
+      <input #username autocomplete="username" required />
+    </label>
+    <label>
+      Password
+      <input #password type="password" autocomplete="current-password" required />
+    </label>
+    <button type="submit" [disabled]="busy()">{{ busy() ? 'Logging in…' : 'Log in' }}</button>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </form>
+
+  <p class="muted hint">
+    Demo accounts: <strong>manager</strong> (can move classes) and <strong>instructor</strong> (Ana Petrovska,
+    sees her own week).
+  </p>
+</section>

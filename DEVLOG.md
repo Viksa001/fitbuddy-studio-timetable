@@ -110,7 +110,25 @@ roles will be implemented in a future session. Claude Code helped me with parts 
 - As the login functionality isn't fully implemented, I tested the login with curl and both commands returned a 401 because the generated token wasn't pasted correctly. In order to overcome this issue I saved it as a variable named $TOKEN.
 
 **Where AI helped:**
-- Claude code was used for assistance with writing parts of the API and I tested it with curl. 
+- Claude code was used for assistance with writing parts of the API and I tested it with curl.  
 
 **What's next:**
 - Finish the login functionality by adding a login page in the app
+
+## 2026-12-27: Login with roles: finishing up
+- The login functionality has now been implemented fully and an instructor as well as a manager are able to log in and based on their role they are able to access specific functionalities
+- Before logging in every page sends you to /login and after you log in you receive the page you asked for
+- A manager sees overview and schedule and can even move classes by dragging and with this change the manager-key box has been removed.
+- Login as instructor goes straight to the own scheduled week which is read onl. They can only view their own week and in case to try to view another instructor's schedule they get sent back to their own schedule. 
+- In the top right it is shown who is logged in currently
+- In case a wrong password is entered an error is displayed
+- The manager can login by using the following credentials: manager / manager123
+- An instructor can login with: instructor / instructor123
+- In case you reload the page it automatically logs you out
+
+**What went wrong and difficulties during the session:**
+- After logging in, the test waited for the page to load its data, but no fake server answered, so it hung until the 5-second limit. I made the test reply with empty data.
+- If JWT_SECRET isn't set on Render, the API falls back to the development secret written in the code hence anyone could then make their own manager token. 
+
+**Where AI helped**
+- The implementation was done in part using Claude. It also assisted with writing the tests and generating the JWT_Secret
